@@ -1,0 +1,217 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./icon.png"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#173c58"><meta name="apple-mobile-web-app-title" content="Trinkwasser"><title>Trinkwasser-App 2.0</title><style>
+*{box-sizing:border-box}body{font:15px system-ui,sans-serif;background:#edf2f6;color:#183047;margin:0}main{max-width:1100px;margin:auto;padding:20px}header{background:#173c58;color:white;padding:22px;border-radius:12px}h1{margin:0;font-size:26px}h2{font-size:19px;margin:0 0 14px}section{background:white;border:1px solid #d5e0e8;border-radius:12px;padding:18px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:600}input,select,button{font:inherit;border:1px solid #b6c8d5;border-radius:6px;padding:9px;background:white;color:inherit}label input,label select{display:block;width:100%;margin-top:5px}input[type=number]{width:75px;text-align:right}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px;text-align:right;border-bottom:1px solid #e1e8ed}th{background:#e8f0f5;font-size:12px}td:nth-child(2),th:nth-child(2){text-align:left}.group td{text-align:left;background:#e8f0f5;font-weight:700}.scroll{overflow-x:auto}.result{font-size:28px;font-weight:700;color:#12637b}.muted{color:#526879;font-size:13px}.bar{height:13px;background:#237f93;border-radius:3px}.warn{color:#a12727;font-weight:600}button{cursor:pointer;background:#173c58;color:white;margin:4px}footer{font-size:12px;color:#526879}@media(max-width:600px){main{padding:9px}section{padding:10px}th,td{padding:5px}input[type=number]{width:55px}}
+
+.project-fields{grid-template-columns:repeat(5,minmax(0,1fr))}.project-fields label{min-width:0}.project-fields input,.project-fields select{width:100%;min-width:0;max-width:100%;height:40px;-webkit-appearance:none;appearance:none}.project-fields select{appearance:auto}.project-fields input[type=date]{display:block;text-align:left}.scroll table{min-width:680px}.scroll th,.scroll td{border-right:1px solid #c5d3dd}.scroll th:last-child,.scroll td:last-child{border-right:0}.scroll .group td{border-right:0}.scroll thead th{text-align:center}.scroll thead tr:first-child th:nth-child(2){text-align:left}@media(max-width:850px){.project-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.project-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.print-value{display:none}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+ body{background:white;color:#142838;font:9pt/1.18 Arial,sans-serif}
+ main{padding:0;max-width:none}
+ header{background:none;color:inherit;padding:0 0 1.5mm;border-bottom:1.5pt solid;border-radius:0}
+ h1{font-size:15pt;margin-bottom:1mm}
+ section{margin:2mm 0;padding:0;border:0;break-inside:avoid}
+ h2{font-size:11pt;margin:0 0 1mm}
+ button,#compare,.print-ready input,.print-ready select{display:none!important}
+ .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5mm 4mm}
+ .project-fields{grid-template-columns:1fr 2fr 1.6fr}
+ label{font-size:8pt;overflow-wrap:anywhere}
+ .print-value{display:block;font:normal 9pt/1.2 Arial,sans-serif;margin-top:.4mm;white-space:pre-wrap}
+ td .print-value{display:inline;font:inherit}
+ .scroll{overflow:visible}.scroll table{min-width:0}
+ th,td{font-size:9pt;padding:.65mm 1.5mm;text-align:right}
+ .scroll thead th,.group td,tfoot td{border-bottom:1px solid #879cab}
+ tfoot td{font-weight:bold;text-align:right!important}
+ p,.result,.muted,.warn{margin:1mm 0;font-size:8.5pt;color:inherit}
+ .result{font-size:13pt;color:#124c60}
+ p:empty{display:none}
+ footer{display:block;border-top:1px solid #879cab;padding-top:1mm;font-size:7.5pt;color:#344651}
+}
+
+.project-actions{display:flex;flex-wrap:wrap;align-items:center;margin:10px 0 0;gap:4px}
+.project-actions button{margin:0 6px 0 0}
+#saveProject{background:#12637b}
+@media print{.project-actions{display:none}}
+
+@media screen{
+ #offline{margin-top:8px;font-size:13px;color:#b8f4ec}
+ #finish,#shareFile{background:#12637b}
+ input,select,button{min-height:44px;font-size:16px}
+ .project-actions button{flex:1 1 auto}
+ #fileStatus{flex-basis:100%;overflow-wrap:anywhere}
+ .project-fields input,.project-fields select{height:44px}
+ main{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ dialog::backdrop{background:#10283a88}
+ .result{font-size:clamp(20px,4vw,28px)}
+ .fields>*{min-width:0}
+ #compare>div{grid-template-columns:58px minmax(0,1fr) 85px!important;font-size:14px}
+ footer{overflow-wrap:anywhere}
+}
+@media screen and (max-width:740px){
+ header{padding:16px;font-size:13px}h1{font-size:22px;margin-bottom:4px}
+ section{margin:12px 0;padding:12px}
+ .project-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .project-fields label:nth-child(2),.project-fields label:last-child{grid-column:1/-1}
+ .project-fields label:first-child{grid-column:1/-1}
+ .scroll table,.scroll tbody,.scroll tfoot{display:block;min-width:0}
+ .scroll thead{display:none}
+ .scroll tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:9px 0;border-bottom:1px solid #c5d3dd;gap:4px}
+ .scroll tr.group{display:block;background:#e8f0f5;padding:6px;border-radius:4px}
+ .scroll td{border:0!important;padding:0;text-align:center;font-size:13px;overflow-wrap:anywhere}
+ .scroll tr.group td{text-align:left;font-size:14px}
+ #rows tr:not(.group) td:first-child{grid-column:5;grid-row:1}
+ #rows td:nth-child(2){grid-column:1/4;grid-row:1;text-align:left;font-weight:bold;font-size:15px}
+ #rows td:nth-child(3){grid-column:4;grid-row:1}
+ #rows td:nth-child(3)::before{content:'DN '}
+ #rows input[type=number]{width:100%;padding:4px;text-align:center}
+ #rows td:nth-child(n+4)::before,tfoot td:not(:first-child)::before{display:block;color:#526879;font-size:11px;content:attr(data-caption)}
+ .scroll tfoot tr{grid-template-columns:repeat(3,minmax(0,1fr));font-weight:bold}
+ .scroll tfoot td:first-child{grid-column:1/-1;text-align:left;font-size:15px}
+ #finish{margin:4px 0;width:100%}
+}
+@media print{#offline,.phone-note,dialog{display:none!important}}
+@media screen and (min-width:741px){.phone-note{display:none}}
+</style><main><header><h1>Trinkwasser · TW 2.0</h1>Ermittlung des Spitzendurchflusses · DIN 1988-300 · Entwurf<div id="offline" role="status">Offline-Verfügbarkeit wird geprüft …</div></header>
+<div class="project-actions">
+<button id="reset">Neues Projekt</button>
+<button id="saveProject">Projekt speichern</button>
+<button id="openProject">Projekt öffnen</button>
+<span class="muted" role="status" id="fileStatus">Projektdateien (.json) bleiben auf deinem Gerät oder im gewählten Ordner.</span>
+</div><section><h2>Projektdaten</h2><div class="fields project-fields"><label>Projektnummer<input id="cost"></label><label>Bauvorhaben<input id="project"></label><label>Bearbeiter<input id="author"></label><label>Datum<input type="date" id="date"></label><label>Teilabschnitt<input id="part"></label><label>Gebäudetyp<select id="type"><option value="">Bitte auswählen</option><option value="0">Wohngebäude</option><option value="1">Bettenhaus im Krankenhaus</option><option value="2">Hotel</option><option value="3">Schule</option><option value="4">Verwaltungsgebäude</option><option value="5">betreutes Wohnen/Seniorenheim</option><option value="6">Pflegeheim</option></select></label></div></section><section><h2>Entnahmestellen</h2><p class="phone-note muted">Anzahl rechts eintragen. Alle Durchflüsse in l/s. Σ zeigt die Summe je Entnahmestelle.</p><div class="scroll"><table><thead><tr><th rowspan="2">Anzahl</th><th rowspan="2">Art der Entnahmestelle</th><th rowspan="2">DN</th><th colspan="2">Vᵣ [l/s]</th><th colspan="3">Σ Vᵣ [l/s]</th></tr><tr><th>KW</th><th>WW</th><th>KW</th><th>WW</th><th>Gesamt</th></tr></thead><tbody id="rows"><tr class="group"><td colspan="8">Auslaufventile</td></tr><tr><td><input aria-label="Anzahl ohne Strahlregler DN 15" id="n0" type="number" min="0" step="1" value="0"></td><td>ohne Strahlregler</td><td>15</td><td>0,30</td><td>0,00</td><td id="k0">0,00</td><td id="w0">0,00</td><td id="t0">0,00</td></tr><tr><td><input aria-label="Anzahl ohne Strahlregler DN 20" id="n1" type="number" min="0" step="1" value="0"></td><td>ohne Strahlregler</td><td>20</td><td>0,50</td><td>0,00</td><td id="k1">0,00</td><td id="w1">0,00</td><td id="t1">0,00</td></tr><tr><td><input aria-label="Anzahl ohne Strahlregler DN 25" id="n2" type="number" min="0" step="1" value="0"></td><td>ohne Strahlregler</td><td>25</td><td>1,00</td><td>0,00</td><td id="k2">0,00</td><td id="w2">0,00</td><td id="t2">0,00</td></tr><tr><td><input aria-label="Anzahl mit Strahlregler DN 10" id="n3" type="number" min="0" step="1" value="0"></td><td>mit Strahlregler</td><td>10</td><td>0,15</td><td>0,00</td><td id="k3">0,00</td><td id="w3">0,00</td><td id="t3">0,00</td></tr><tr><td><input aria-label="Anzahl mit Strahlregler DN 15" id="n4" type="number" min="0" step="1" value="0"></td><td>mit Strahlregler</td><td>15</td><td>0,15</td><td>0,00</td><td id="k4">0,00</td><td id="w4">0,00</td><td id="t4">0,00</td></tr><tr class="group"><td colspan="8">Mischarmaturen</td></tr><tr><td><input aria-label="Anzahl Duschwanne DN 15" id="n5" type="number" min="0" step="1" value="0"></td><td>Duschwanne</td><td>15</td><td>0,15</td><td>0,15</td><td id="k5">0,00</td><td id="w5">0,00</td><td id="t5">0,00</td></tr><tr><td><input aria-label="Anzahl Badewanne DN 15" id="n6" type="number" min="0" step="1" value="0"></td><td>Badewanne</td><td>15</td><td>0,15</td><td>0,15</td><td id="k6">0,00</td><td id="w6">0,00</td><td id="t6">0,00</td></tr><tr><td><input aria-label="Anzahl Küchenspüle DN 15" id="n7" type="number" min="0" step="1" value="0"></td><td>Küchenspüle</td><td>15</td><td>0,07</td><td>0,07</td><td id="k7">0,00</td><td id="w7">0,00</td><td id="t7">0,00</td></tr><tr><td><input aria-label="Anzahl Waschbecken DN 15" id="n8" type="number" min="0" step="1" value="0"></td><td>Waschbecken</td><td>15</td><td>0,07</td><td>0,07</td><td id="k8">0,00</td><td id="w8">0,00</td><td id="t8">0,00</td></tr><tr><td><input aria-label="Anzahl Sitzwaschbecken DN 15" id="n9" type="number" min="0" step="1" value="0"></td><td>Sitzwaschbecken</td><td>15</td><td>0,07</td><td>0,07</td><td id="k9">0,00</td><td id="w9">0,00</td><td id="t9">0,00</td></tr><tr class="group"><td colspan="8">Maschinen für Haushalte</td></tr><tr><td><input aria-label="Anzahl Waschmaschine DN 15" id="n10" type="number" min="0" step="1" value="0"></td><td>Waschmaschine</td><td>15</td><td>0,15</td><td>0,00</td><td id="k10">0,00</td><td id="w10">0,00</td><td id="t10">0,00</td></tr><tr><td><input aria-label="Anzahl Geschirrspülmaschine DN 15" id="n11" type="number" min="0" step="1" value="0"></td><td>Geschirrspülmaschine</td><td>15</td><td>0,07</td><td>0,00</td><td id="k11">0,00</td><td id="w11">0,00</td><td id="t11">0,00</td></tr><tr class="group"><td colspan="8">WC-Becken und Urinale</td></tr><tr><td><input aria-label="Anzahl Füllventil für Spülkasten DN 15" id="n12" type="number" min="0" step="1" value="0"></td><td>Füllventil für Spülkasten</td><td>15</td><td>0,13</td><td>0,00</td><td id="k12">0,00</td><td id="w12">0,00</td><td id="t12">0,00</td></tr><tr><td><input aria-label="Anzahl manueller Druckspüler Urinal DN 15" id="n13" type="number" min="0" step="1" value="0"></td><td>manueller Druckspüler Urinal</td><td>15</td><td>0,30</td><td>0,00</td><td id="k13">0,00</td><td id="w13">0,00</td><td id="t13">0,00</td></tr><tr><td><input aria-label="Anzahl elektronischer Druckspüler Urinal DN 15" id="n14" type="number" min="0" step="1" value="0"></td><td>elektronischer Druckspüler Urinal</td><td>15</td><td>0,30</td><td>0,00</td><td id="k14">0,00</td><td id="w14">0,00</td><td id="t14">0,00</td></tr><tr><td><input aria-label="Anzahl Druckspüler für WC DN 20" id="n15" type="number" min="0" step="1" value="0"></td><td>Druckspüler für WC</td><td>20</td><td>1,00</td><td>0,00</td><td id="k15">0,00</td><td id="w15">0,00</td><td id="t15">0,00</td></tr></tbody><tfoot><tr><td colspan="5">Summendurchfluss</td><td id="sk">0,00</td><td id="sw">0,00</td><td id="st">0,00</td></tr><tr><td colspan="5">Spitzendurchfluss</td><td id="pk">0,000</td><td id="pw">0,000</td><td id="pt">0,000</td></tr></tfoot></table></div></section><section><h2>Spitzendurchfluss gesamt</h2><label>Dauerverbraucher [l/s]<input id="duration" type="number" min="0" step="0.01" value="0"></label><p class="result" id="result">0,000 l/s · 0,000 m³/h</p><p id="status" class="muted"></p></section><section><h2>Hausanschlussleitung</h2><div class="fields"><label>Nennweite<select id="dn"><option value="">Bitte auswählen</option><option value="12">DN 12</option><option value="15">DN 15</option><option value="20">DN 20</option><option value="25">DN 25</option><option value="32">DN 32</option><option value="40">DN 40</option><option value="50">DN 50</option><option value="65">DN 65</option><option value="80">DN 80</option><option value="100">DN 100</option><option value="125">DN 125</option></select></label><label>Innendurchmesser [mm] (optional)<input id="inner" type="number" min="0.1" step="0.1" placeholder="wie DN"></label></div><p class="result" id="velocity">0,000 m/s</p><p id="warning" class="warn"></p><p class="muted">Dimensionsvergleich mit DN als angenähertem Innendurchmesser; Auslegungsgrenze 2 m/s gemäß Vorlage.</p><div id="compare"></div></section><button id="finish" onclick="document.getElementById('saveProject').click()">Berechnung abschließen und speichern …</button><button onclick="window.print()">Drucken / PDF</button><footer>Berechnungsbasis: Excel-Vorlage 883_Spitzendurchfluß_TW_1988_Teil_3001. Normative Prüfung ausstehend. Die Gleichzeitigkeitsformel wird wie in der Vorlage verwendet, jedoch auf nichtnegative Werte begrenzt. Keine automatische normative Mindestdurchflusskorrektur.</footer><noscript><p class="warn">JavaScript ist deaktiviert. Für Berechnungen bitte die App im Browser öffnen.</p></noscript></main>
+<dialog id="saveOptions" aria-labelledby="saveTitle" style="border:1px solid #b6c8d5;border-radius:12px;color:inherit;width:min(92vw,460px)">
+<h2 id="saveTitle">Projekt speichern</h2>
+<label>Dateiname (.json)<input id="filename" maxlength="160"></label>
+<p id="locationHint">Wähle „Herunterladen“, um die Projektdatei über deinen Browser zu speichern.</p>
+<p id="saveError" class="warn" role="alert"></p>
+<button id="shareFile" hidden>Teilen …</button><button id="downloadFile">Herunterladen</button><button id="cancelSave" style="background:white;color:#173c58">Abbrechen</button>
+</dialog><input hidden type="file" id="projectFile" accept=".json,application/json"><script>
+const rows=[["Auslaufventile"], ["ohne Strahlregler", 15, 0.3, 0], ["ohne Strahlregler", 20, 0.5, 0], ["ohne Strahlregler", 25, 1, 0], ["mit Strahlregler", 10, 0.15, 0], ["mit Strahlregler", 15, 0.15, 0], ["Mischarmaturen"], ["Duschwanne", 15, 0.15, 0.15], ["Badewanne", 15, 0.15, 0.15], ["Küchenspüle", 15, 0.07, 0.07], ["Waschbecken", 15, 0.07, 0.07], ["Sitzwaschbecken", 15, 0.07, 0.07], ["Maschinen für Haushalte"], ["Waschmaschine", 15, 0.15, 0], ["Geschirrspülmaschine", 15, 0.07, 0], ["WC-Becken und Urinale"], ["Füllventil für Spülkasten", 15, 0.13, 0], ["manueller Druckspüler Urinal", 15, 0.3, 0], ["elektronischer Druckspüler Urinal", 15, 0.3, 0], ["Druckspüler für WC", 20, 1, 0]], types=[["Wohngebäude", 1.48, 0.19, 0.94], ["Bettenhaus im Krankenhaus", 0.75, 0.44, 0.18], ["Hotel", 0.7, 0.48, 0.13], ["Schule", 0.91, 0.31, 0.38], ["Verwaltungsgebäude", 0.91, 0.31, 0.38], ["betreutes Wohnen/Seniorenheim", 1.48, 0.19, 0.34], ["Pflegeheim", 1.4, 0.14, 0.92]], dns=[12,15,20,25,32,40,50,65,80,100,125];const $=id=>document.getElementById(id),fmt=(x,n=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});let items=rows.filter(r=>r.length>1);function date(){let d=new Date();$('date').value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}date();function calc(){let k=0,w=0;items.forEach((r,i)=>{let n=Math.max(0,Math.floor(Number($('n'+i).value)||0)),a=n*r[2],b=n*r[3];k+=a;w+=b;$('k'+i).textContent=fmt(a);$('w'+i).textContent=fmt(b);$('t'+i).textContent=fmt(a+b)});let t=$('type').value===''?null:types[Number($('type').value)],f=x=>!t||!x?0:Math.max(0,t[1]*x**t[2]-t[3]);let pending=!t&&k+w>0;[['sk',k],['sw',w],['st',k+w],['pk',f(k)],['pw',f(w)],['pt',f(k+w)]].forEach(([id,x])=>$(id).textContent=pending&&id[0]==='p'?'—':fmt(x, id[0]==='p'?3:2));let q=f(k+w)+Math.max(0,Number($('duration').value)||0),d=Number($('inner').value)||Number($('dn').value),v=d>0?4000*q/(Math.PI*d*d):0;$('result').textContent=pending?'—':fmt(q,3)+' l/s · '+fmt(q*3.6,3)+' m³/h';$('status').textContent=pending?'Bitte Gebäudetyp auswählen.':t?'a = '+t[1]+' · b = '+t[2]+' · c = '+t[3]:'';$('velocity').textContent=pending?'—':fmt(v,3)+' m/s';$('warning').textContent=pending?'':v>2?'Achtung: Fließgeschwindigkeit über 2 m/s!':!d&&q>0?'Bitte Anschlussdimension auswählen.':'';$('compare').innerHTML=pending?'':dns.map(d=>{let x=4000*q/(Math.PI*d*d);return `<div style="display:grid;grid-template-columns:65px 1fr 85px;gap:8px;align-items:center;margin:5px 0"><span>DN ${d}</span><div class="bar" style="width:${Math.min(100,x/4*100)}%;background:${x>2?'#b83b3b':'#237f93'}"></div><span style="text-align:right">${fmt(x)} m/s</span></div>`}).join('')}
+document.addEventListener('input',calc);document.addEventListener('change',e=>{if(e.target.id==='dn')$('inner').value='';if(e.target.id.startsWith('n')&&e.target.type==='number')e.target.value=Math.max(0,Math.floor(Number(e.target.value)||0));calc()});$('reset').onclick=()=>{if(confirm('Neues Projekt beginnen? Alle Eingaben werden zurückgesetzt. Nicht gespeicherte Änderungen gehen verloren.')){document.querySelectorAll('main input').forEach(e=>e.value=e.id==='duration'||/^n\d+$/.test(e.id)?'0':'');$('type').value='';$('dn').value='';date();calc();document.dispatchEvent(new Event('projectreset'))}};calc();</script><script>
+function preparePrint(){
+ document.querySelectorAll('main input, main select').forEach(field=>{
+  let copy=field.nextElementSibling;
+  if(!copy?.classList.contains('print-value')){
+   copy=document.createElement('span');
+   copy.className='print-value';
+   field.after(copy);
+  }
+  let value=field.value;
+  if(field.tagName==='SELECT') value=field.selectedOptions[0]?.textContent;
+  if(field.type==='date') value=value.split('-').reverse().join('.');
+  if(field.type==='number') value=value.replace('.',',');
+  copy.textContent=value||field.placeholder||'—';
+ });
+ document.querySelector('main').classList.add('print-ready');
+}
+window.addEventListener('beforeprint',preparePrint);
+</script>
+<script>
+(()=>{
+ const fields=[...document.querySelectorAll('main input, main select')];
+ const status=$('fileStatus'), picker=$('projectFile');
+ const values=()=>Object.fromEntries(fields.map(f=>[f.id,f.value]));
+ const snapshot=()=>JSON.stringify(values());
+ let baseline=snapshot();
+ function message(text,error=false){
+  status.className=error?'warn':'muted';
+  status.textContent=text;
+ }
+ function changed(){
+  message(snapshot()===baseline?'':'Änderungen noch nicht als Datei gespeichert.');
+ }
+ document.querySelector('main').addEventListener('input',changed);
+ document.querySelector('main').addEventListener('change',()=>queueMicrotask(changed));
+ document.addEventListener('projectreset',()=>{baseline=snapshot();message('');});
+ const dialog=$('saveOptions');
+ let file;
+ $('cancelSave').onclick=()=>dialog.close();
+ $('saveProject').onclick=async()=>{
+  const invalid=fields.find(f=>!f.checkValidity());
+  if(invalid){invalid.reportValidity();return;}
+  const data=values();
+  const name=[data.cost,data.project,data.part].map(v=>v.trim()).filter(Boolean).join(' - ').replace(/[\/:*?"<>|]/g,'-').slice(0,100);
+  const suggestedName='Trinkwasser - '+(name||data.date||'Projekt')+'.json';
+  calc();
+  const results=Object.fromEntries(['sk','sw','st','pk','pw','pt','result','velocity','warning','status'].map(id=>[id,$(id).textContent]));
+  file=new File([JSON.stringify({format:'Trinkwasser-App',version:1,data,results},null,2)],suggestedName,{type:'application/json'});
+  if(typeof window.showSaveFilePicker==='function'){
+   try{
+    const handle=await window.showSaveFilePicker({suggestedName,types:[{description:'Trinkwasser-Projekt',accept:{'application/json':['.json']}}]});
+    const writer=await handle.createWritable();
+    await writer.write(file);
+    await writer.close();
+    baseline=JSON.stringify(data);
+    message(snapshot()===baseline?'Gespeichert – '+handle.name:'Weitere Änderungen noch nicht gespeichert.');
+    return;
+   }catch(error){if(error.name==='AbortError')return;}
+  }
+  $('filename').value=suggestedName.slice(0,-5);
+  $('saveError').textContent='';
+  $('shareFile').hidden=!navigator.canShare?.({files:[file]});
+  if(!$('shareFile').hidden)$('locationHint').textContent='Auf iPhone und iPad „Teilen …“ und dann „In Dateien sichern“ wählen. Dort kannst du deinen Projektordner auswählen.';
+  dialog.showModal();
+ };
+ function namedFile(){
+  const name=$('filename').value.trim().replace(/\.json$/i,'').replace(/[\\/:*?"<>|]/g,'-')||'Trinkwasser';
+  return new File([file],name+'.json',{type:file.type});
+ }
+ $('shareFile').onclick=async()=>{
+  try{await navigator.share({files:[namedFile()]});dialog.close();}
+  catch(e){if(e.name!=='AbortError')$('saveError').textContent='Teilen nicht möglich. Bitte „Herunterladen“ wählen.';}
+ };
+ $('downloadFile').onclick=()=>{
+  const a=document.createElement('a');
+  a.download=namedFile().name;
+  dialog.close();
+  const url=URL.createObjectURL(file);
+  a.href=url;
+  document.body.append(a);
+  a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  message('Download gestartet – '+a.download);
+ };
+ $('openProject').onclick=()=>picker.click();
+ picker.onchange=async()=>{
+  const file=picker.files[0];
+  if(!file)return;
+  picker.value='';
+  try{
+   const project=JSON.parse(await file.text());
+   const data=project.data;
+   if(project.format!=='Trinkwasser-App'||project.version!==1||!data||Object.keys(data).length!==fields.length)throw Error();
+   // Erst alle Werte an Kopien prüfen, dann das gesamte Projekt übernehmen.
+   for(const f of fields){
+    const value=data[f.id],test=f.cloneNode(true);
+    if(typeof value!=='string')throw Error();
+    test.value=value;
+    if(test.value!==value||!test.checkValidity())throw Error();
+   }
+   if(snapshot()!==baseline&&!confirm('Aktuelle Eingaben durch die Projektdatei ersetzen? Nicht gespeicherte Änderungen gehen verloren.'))return;
+   for(const f of fields)f.value=data[f.id];
+   calc();
+   baseline=snapshot();
+   message('Geöffnet – '+file.name);
+  }catch{
+   message('Diese Datei ist kein gültiges Trinkwasser-Projekt. Die Eingaben bleiben erhalten.',true);
+  }
+ };
+})();
+</script><script>
+for(const row of document.querySelectorAll('#rows tr:not(.group)')){
+ ['KW','WW','Σ KW','Σ WW','Σ ges.'].forEach((caption,i)=>row.cells[i+3].dataset.caption=caption);
+}
+for(const row of document.querySelectorAll('tfoot tr'))['KW','WW','Gesamt'].forEach((caption,i)=>row.cells[i+1].dataset.caption=caption);
+document.querySelectorAll('#rows input').forEach(e=>e.inputMode='numeric');
+async function offlineSetup(){
+ const label=document.getElementById('offline');
+ if(location.protocol==='file:'){label.textContent='Lokale Datei · Für die Installation auf dem Home-Bildschirm den Weblink öffnen.';return}
+ try{
+  if(!('serviceWorker' in navigator))throw Error();
+  const reg=await navigator.serviceWorker.register('./sw.js');
+  const ready=await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>setTimeout(()=>resolve(null),15000))]);
+  if(!ready||ready.scope!==reg.scope)throw Error();
+  label.textContent='✓ Offline bereit';
+ }catch{label.textContent='Offline-Speicherung nicht bestätigt. Bitte mit Internetverbindung erneut öffnen.'}
+}
+offlineSetup();
+</script></html>
