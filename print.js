@@ -1,5 +1,5 @@
 // A4 im Speicher erstellen, ohne Server oder Projekt-Download.
-function printFile(){
+function printFile(preview){
  calc();
  const canvas=document.createElement('canvas');
  canvas.width=1785;canvas.height=2526;
@@ -24,7 +24,7 @@ function printFile(){
   }
   text(line,x,y,w,size);
  }
- text('Trinkwasser · TW 2.1',32,44,260,17,true);
+ text('Trinkwasser · TW 2.2',32,44,260,17,true);
  text('Spitzendurchfluss · DIN 1988-300 · Entwurf',563,43,260,10,false,true);
  box(32,53,531,2,teal);
  const value=id=>$(id).value;
@@ -72,7 +72,9 @@ function printFile(){
  wrap(document.querySelector('#warning + .muted').textContent,32,728,531,2,9);
  box(32,755,531,1,teal);
  wrap(document.querySelector('footer').textContent,32,771,531,4,8);
- const jpg=atob(canvas.toDataURL('image/jpeg',.95).split(',')[1]);
+ const image=canvas.toDataURL('image/jpeg',.95);
+ if(preview)preview.src=image;
+ const jpg=atob(image.split(',')[1]);
  canvas.width=canvas.height=1;
  const draw='q 595 0 0 842 0 0 cm /A Do Q';
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -87,19 +89,41 @@ function printFile(){
  return new File([bytes],'Trinkwasser.pdf',{type:'application/pdf'});
 }
 (()=>{
- const help=$('printHelp');
- $('direct').onclick=()=>{calc();preparePrint();window.print()};
- const share=navigator.canShare?.({files:[new File(['%PDF-1.4'],'Trinkwasser.pdf',{type:'application/pdf'})]});
- if(!share)return;
- $('air').hidden=false;
- $('direct').textContent='Browserdruck / PDF';
- help.textContent='Auf dem iPad oder iPhone „AirPrint · Drucken“ antippen und im Teilen-Menü „Drucken“ wählen. Bei Bedarf nach unten scrollen.';
- $('air').onclick=async()=>{
+ const modal=$('preview'),help=$('printHelp'),msg=$('pdfMessage'),link=$('pdfLink');
+ let file,url,share=false;
+ try{share=!!navigator.canShare?.({files:[new File(['%PDF-1.4'],'Trinkwasser.pdf',{type:'application/pdf'})]})}catch{}
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const hint='Im Teilen-Menü „Drucken“ wählen. Zum Speichern „In Dateien sichern“ wählen.';
+ $('air').hidden=$('sendPDF').hidden=!share;
+ $('paperPrint').hidden=ios&&share;
+ if(ios&&share)help.textContent=hint;
+ $('direct').onclick=()=>{
   try{
-   const file=printFile();
-   await navigator.share({files:[file]});
-  }catch(e){
-   if(e.name!=='AbortError')help.textContent='Das Teilen-Menü konnte nicht geöffnet werden. Bitte Browserdruck versuchen.';
-  }
+   file=printFile($('proof'));
+   url=URL.createObjectURL(file);
+   link.href=url;
+   msg.textContent=ios&&share?hint:'';
+   modal.showModal();
+   modal.querySelector('.sheet').scrollTop=0;
+  }catch{help.textContent='Vorschau nicht verfügbar. Bitte die App neu öffnen.'}
+ };
+ $('back').onclick=()=>modal.close();
+ modal.onclose=()=>{
+  const old=url;
+  setTimeout(()=>URL.revokeObjectURL(old),60000);
+  $('proof').removeAttribute('src');link.removeAttribute('href');file=null;
+ };
+ async function send(fromPreview){
+  try{await navigator.share({files:[fromPreview?file:printFile()]})}
+  catch(e){if(e.name!=='AbortError'){
+   if(!fromPreview)$('direct').click();
+   msg.textContent='Teilen nicht möglich. Über „PDF herunterladen“ kannst du die Seite separat öffnen.';
+  }}
+ }
+ $('air').onclick=()=>send(false);
+ $('sendPDF').onclick=()=>send(true);
+ $('paperPrint').onclick=()=>{
+  msg.textContent='Falls kein Druckfenster erscheint, nutze „PDF herunterladen“.';
+  preparePrint();window.print();
  };
 })();

@@ -1,5 +1,5 @@
 const prefix='trinkwasser:'+self.registration.scope+':';
-const version=prefix+'2.1.0';
+const version=prefix+'2.2.0';
 const assets=['./print.js','./index.html','./manifest.json','./icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);
